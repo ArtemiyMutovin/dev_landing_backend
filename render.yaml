@@ -1,0 +1,28 @@
+# Render Blueprint — деплой одним кликом (https://render.com/docs/blueprint-spec).
+# После пуша в GitHub: Render → New → Blueprint → выбрать этот репозиторий.
+services:
+  - type: web
+    name: dev-landing-backend
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      # Значение = содержимое config/master.key (расшифровка credentials).
+      # Альтернатива — задать SECRET_KEY_BASE напрямую (rails secret).
+      - key: RAILS_MASTER_KEY
+        sync: false
+      # AI: если не задать — сервис работает на эвристическом fallback.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OWNER_EMAIL
+        sync: false
+      - key: OWNER_NAME
+        sync: false
+      - key: RAILS_LOG_LEVEL
+        value: info
+    # Persistent-диск (сохраняет SQLite между деплоями) — платная опция Render.
+    # На free-плане закомментируйте блок ниже: данные будут эфемерными (норм для демо).
+    # disk:
+    #   name: data
+    #   mountPath: /rails/storage
+    #   sizeGB: 1

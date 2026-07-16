@@ -1,0 +1,25 @@
+Новое обращение с сайта
+=======================
+
+Тип обращения:   <%= @category_human %>
+Тональность:     <%= @contact.sentiment || "—" %> (score: <%= @contact.sentiment_score || "—" %>)
+Приоритет:       <%= @contact.priority || "—" %>
+Анализ выполнен: <%= @contact.ai_source == "anthropic" ? "AI (Anthropic Claude)" : "эвристика (fallback)" %>
+
+Контакт
+-------
+Имя:      <%= @contact.name %>
+Email:    <%= @contact.email %>
+Телефон:  <%= @contact.phone %>
+Получено: <%= @contact.created_at&.strftime("%d.%m.%Y %H:%M") %>
+
+Сообщение
+---------
+<%= @contact.comment %>
+
+Предлагаемый черновик ответа (сгенерирован AI)
+----------------------------------------------
+<%= @contact.suggested_reply %>
+
+--
+Отправлено автоматически сервисом обратной связи лендинга.

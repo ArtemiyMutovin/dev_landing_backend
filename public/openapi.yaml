@@ -1,0 +1,190 @@
+openapi: 3.0.3
+info:
+  title: Dev Landing Backend API
+  version: "1.0.0"
+  description: |
+    REST API для формы обратной связи лендинга разработчика.
+    Полный цикл: валидация → бизнес-логика → AI-анализ → отправка писем → ответ.
+
+    **AI-интеграция**: комментарий анализируется (тональность, тип обращения,
+    приоритет) и генерируется черновик ответа. При недоступности AI работает
+    эвристический fallback.
+
+    **Rate limiting**: по умолчанию 5 запросов с одного IP за 60 секунд.
+servers:
+  - url: http://localhost:3000
+    description: Локальный сервер
+
+paths:
+  /api/contact:
+    post:
+      summary: Отправить обращение из формы обратной связи
+      description: |
+        Принимает данные формы, валидирует их, анализирует комментарий с помощью AI,
+        сохраняет обращение, отправляет письмо владельцу и копию пользователю.
+      tags: [Contact]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactRequest"
+            examples:
+              collaboration:
+                summary: Предложение о сотрудничестве
+                value:
+                  name: Иван Петров
+                  email: ivan@example.com
+                  phone: "+7 999 123-45-67"
+                  comment: Здравствуйте! Хочу обсудить сотрудничество по проекту на Rails.
+      responses:
+        "201":
+          description: Обращение принято и обработано
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactSuccess"
+        "422":
+          description: Ошибка валидации входных данных
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
+        "429":
+          description: Превышен лимит запросов (rate limiting)
+          headers:
+            Retry-After:
+              schema: { type: integer }
+              description: Через сколько секунд можно повторить
+            X-RateLimit-Limit:
+              schema: { type: integer }
+            X-RateLimit-Remaining:
+              schema: { type: integer }
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RateLimitError"
+
+  /api/health:
+    get:
+      summary: Проверка статуса сервиса
+      tags: [Service]
+      responses:
+        "200":
+          description: Сервис работает
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /api/metrics:
+    get:
+      summary: Статистика обращений
+      description: Агрегированная статистика, хранится в файле storage/metrics.json.
+      tags: [Service]
+      responses:
+        "200":
+          description: Снимок метрик
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MetricsResponse"
+
+components:
+  schemas:
+    ContactRequest:
+      type: object
+      required: [name, email, phone, comment]
+      properties:
+        name:    { type: string, minLength: 2, maxLength: 100, example: Иван Петров }
+        email:   { type: string, format: email, example: ivan@example.com }
+        phone:   { type: string, example: "+7 999 123-45-67" }
+        comment: { type: string, minLength: 5, maxLength: 2000, example: Хочу обсудить проект }
+
+    AiAnalysis:
+      type: object
+      properties:
+        sentiment:       { type: string, enum: [positive, neutral, negative] }
+        sentiment_score: { type: number, format: float, example: 0.6 }
+        category:        { type: string, enum: [job_offer, collaboration, question, feedback, spam, other] }
+        priority:        { type: string, enum: [low, medium, high] }
+        suggested_reply: { type: string }
+        source:          { type: string, enum: [anthropic, heuristic], description: "anthropic — реальный AI, heuristic — fallback" }
+
+    ContactSuccess:
+      type: object
+      properties:
+        status:  { type: string, example: ok }
+        message: { type: string, example: Обращение принято, письма отправлены }
+        data:
+          type: object
+          properties:
+            id:          { type: integer, example: 1 }
+            name:        { type: string }
+            email:       { type: string }
+            phone:       { type: string }
+            comment:     { type: string }
+            status:      { type: string, example: processed }
+            created_at:  { type: string, format: date-time }
+            ai_analysis: { $ref: "#/components/schemas/AiAnalysis" }
+
+    ValidationError:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:    { type: string, example: validation_error }
+            message: { type: string, example: Проверьте правильность заполнения полей }
+            details:
+              type: object
+              additionalProperties:
+                type: array
+                items: { type: string }
+              example:
+                email: ["is invalid"]
+                comment: ["is too short (minimum is 5 characters)"]
+
+    RateLimitError:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:    { type: string, example: rate_limit_exceeded }
+            message: { type: string, example: Слишком много запросов. Попробуйте позже. }
+
+    HealthResponse:
+      type: object
+      properties:
+        status: { type: string, example: ok }
+        data:
+          type: object
+          properties:
+            service: { type: string }
+            status:  { type: string }
+            time:    { type: string, format: date-time }
+            checks:
+              type: object
+              properties:
+                database:  { type: string, example: ok }
+                ai:        { type: string, example: fallback }
+                mail_mode: { type: string, example: file }
+
+    MetricsResponse:
+      type: object
+      properties:
+        status: { type: string, example: ok }
+        data:
+          type: object
+          properties:
+            total:        { type: integer }
+            processed:    { type: integer }
+            failed:       { type: integer }
+            rate_limited: { type: integer }
+            by_sentiment: { type: object, additionalProperties: { type: integer } }
+            by_category:  { type: object, additionalProperties: { type: integer } }
+            by_priority:  { type: object, additionalProperties: { type: integer } }
+            by_ai_source: { type: object, additionalProperties: { type: integer } }
+            last_contact_at: { type: string, format: date-time, nullable: true }
+            started_at:      { type: string, format: date-time, nullable: true }

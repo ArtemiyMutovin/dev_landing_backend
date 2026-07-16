@@ -1,0 +1,62 @@
+{
+  "info": {
+    "name": "Dev Landing Backend API",
+    "description": "REST API формы обратной связи лендинга разработчика. Полный цикл: валидация → бизнес-логика → AI → отправка писем → ответ.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000" }
+  ],
+  "item": [
+    {
+      "name": "POST /api/contact — валидное обращение",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{base_url}}/api/contact", "host": ["{{base_url}}"], "path": ["api", "contact"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Иван Петров\",\n  \"email\": \"ivan@example.com\",\n  \"phone\": \"+7 999 123-45-67\",\n  \"comment\": \"Здравствуйте! Хочу обсудить сотрудничество по проекту на Rails.\"\n}"
+        }
+      }
+    },
+    {
+      "name": "POST /api/contact — предложение работы",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{base_url}}/api/contact", "host": ["{{base_url}}"], "path": ["api", "contact"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"HR Мария\",\n  \"email\": \"hr@company.com\",\n  \"phone\": \"+7 495 000-11-22\",\n  \"comment\": \"У нас открыта вакансия Senior Ruby-разработчика, зарплата обсуждается.\"\n}"
+        }
+      }
+    },
+    {
+      "name": "POST /api/contact — ошибка валидации (422)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{base_url}}/api/contact", "host": ["{{base_url}}"], "path": ["api", "contact"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"a\",\n  \"email\": \"bad-email\",\n  \"phone\": \"xyz\",\n  \"comment\": \"hi\"\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /api/health",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{base_url}}/api/health", "host": ["{{base_url}}"], "path": ["api", "health"] }
+      }
+    },
+    {
+      "name": "GET /api/metrics",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{base_url}}/api/metrics", "host": ["{{base_url}}"], "path": ["api", "metrics"] }
+      }
+    }
+  ]
+}

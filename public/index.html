@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Разработчик — Backend & Rails</title>
+  <style>
+    :root {
+      --bg: #0d1117; --panel: #161b22; --border: #21262d;
+      --text: #e6edf3; --muted: #8b949e; --accent: #3fb950; --accent2: #58a6ff;
+      --danger: #f85149; --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 80% -10%, #14351f22, transparent), var(--bg);
+      color: var(--text); line-height: 1.6; -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+    header { padding: 80px 0 40px; text-align: center; }
+    .badge {
+      display: inline-block; padding: 6px 14px; border: 1px solid var(--border);
+      border-radius: 999px; color: var(--accent); font-size: 13px; margin-bottom: 20px;
+      background: #0d1117;
+    }
+    h1 { font-size: clamp(32px, 6vw, 52px); margin: 0 0 12px; letter-spacing: -1px; }
+    h1 .grad { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .sub { color: var(--muted); font-size: 18px; max-width: 560px; margin: 0 auto; }
+    .stack { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 28px 0; }
+    .chip { font-size: 13px; color: var(--muted); border: 1px solid var(--border); padding: 5px 12px; border-radius: 8px; background: var(--panel); }
+    section { margin: 50px 0; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; }
+    h2 { font-size: 24px; margin: 0 0 8px; }
+    .card p.hint { color: var(--muted); margin-top: 0; }
+    label { display: block; font-size: 14px; margin: 16px 0 6px; color: var(--text); }
+    input, textarea {
+      width: 100%; padding: 12px 14px; background: #0d1117; color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; font-size: 15px; font-family: inherit;
+    }
+    input:focus, textarea:focus { outline: none; border-color: var(--accent2); }
+    textarea { resize: vertical; min-height: 110px; }
+    .field-error { color: var(--danger); font-size: 13px; margin-top: 5px; min-height: 16px; }
+    button {
+      margin-top: 22px; width: 100%; padding: 14px; font-size: 16px; font-weight: 600;
+      color: #04250f; background: var(--accent); border: none; border-radius: 10px; cursor: pointer;
+      transition: opacity .15s;
+    }
+    button:hover { opacity: .9; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .result { margin-top: 22px; border-radius: 10px; padding: 18px; display: none; }
+    .result.ok { display: block; background: #10281a; border: 1px solid #1f6f3f; }
+    .result.err { display: block; background: #2b1416; border: 1px solid #6f2a2a; }
+    .result h3 { margin: 0 0 10px; font-size: 17px; }
+    .ai-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 12px 0; }
+    .ai-item { background: #0d1117; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+    .ai-item .k { font-size: 12px; color: var(--muted); }
+    .ai-item .v { font-size: 15px; font-weight: 600; margin-top: 2px; }
+    .reply { background: #0d1117; border-left: 3px solid var(--accent2); padding: 12px 14px; border-radius: 0 8px 8px 0; margin-top: 10px; font-size: 14px; color: #c9d1d9; }
+    .links { text-align: center; color: var(--muted); font-size: 14px; padding: 30px 0 60px; }
+    .links a { color: var(--accent2); text-decoration: none; }
+    .links a:hover { text-decoration: underline; }
+    .pos { color: var(--accent); } .neg { color: var(--danger); } .neu { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="badge">● Доступен для проектов</span>
+      <h1><span class="grad">Разработчик</span></h1>
+      <p class="sub">Backend-инженер. Проектирую и строю надёжные API на Ruby on Rails,
+        Python и PHP. Чистая архитектура и тесты.</p>
+      <div class="stack">
+        <span class="chip">Ruby on Rails</span>
+        <span class="chip">PostgreSQL</span>
+        <span class="chip">REST API</span>
+        <span class="chip">Docker</span>
+        <span class="chip">AI-интеграции</span>
+      </div>
+    </header>
+
+    <section>
+      <div class="card">
+        <h2>Напишите мне</h2>
+        <p class="hint">Форма отправляется на реальный REST API этого сервиса. Комментарий
+          автоматически анализируется AI (тональность, тип обращения, черновик ответа).</p>
+
+        <form id="contact-form" novalidate>
+          <label for="name">Имя</label>
+          <input id="name" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться" />
+          <div class="field-error" data-for="name"></div>
+
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" />
+          <div class="field-error" data-for="email"></div>
+
+          <label for="phone">Телефон</label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+7 999 123-45-67" />
+          <div class="field-error" data-for="phone"></div>
+
+          <label for="comment">Сообщение</label>
+          <textarea id="comment" name="comment" placeholder="Расскажите, чем могу помочь"></textarea>
+          <div class="field-error" data-for="comment"></div>
+
+          <button type="submit" id="submit-btn">Отправить</button>
+        </form>
+
+        <div class="result" id="result"></div>
+      </div>
+    </section>
+
+    <div class="links">
+      <a href="/docs.html">API-документация (Swagger)</a> ·
+      <a href="/api/health">/api/health</a> ·
+      <a href="/api/metrics">/api/metrics</a>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("contact-form");
+    const btn = document.getElementById("submit-btn");
+    const result = document.getElementById("result");
+
+    function clearErrors() {
+      document.querySelectorAll(".field-error").forEach(el => (el.textContent = ""));
+    }
+
+    function showFieldErrors(details) {
+      for (const [field, messages] of Object.entries(details || {})) {
+        const el = document.querySelector(`.field-error[data-for="${field}"]`);
+        if (el) el.textContent = Array.isArray(messages) ? messages.join(", ") : String(messages);
+      }
+    }
+
+    const sentimentClass = s => (s === "positive" ? "pos" : s === "negative" ? "neg" : "neu");
+
+    // Русские подписи для машинных enum-значений из API (для отображения).
+    const SENTIMENT_RU = { positive: "Позитивная", neutral: "Нейтральная", negative: "Негативная" };
+    const CATEGORY_RU = {
+      job_offer: "Предложение работы", collaboration: "Сотрудничество", question: "Вопрос",
+      feedback: "Отзыв", spam: "Спам", other: "Прочее"
+    };
+    const PRIORITY_RU = { low: "Низкий", medium: "Средний", high: "Высокий" };
+    const label = (map, key) => map[key] ?? (key ?? "—");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearErrors();
+      result.className = "result";
+      btn.disabled = true;
+      btn.textContent = "Отправляем…";
+
+      const payload = {
+        name: form.name.value,
+        email: form.email.value,
+        phone: form.phone.value,
+        comment: form.comment.value
+      };
+
+      try {
+        const res = await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          const ai = data.data.ai_analysis || {};
+          result.className = "result ok";
+          result.innerHTML = `
+            <h3>✅ ${data.message || "Обращение принято"}</h3>
+            <p>Спасибо! Я получил ваше сообщение и отправил подтверждение на почту.</p>
+            <div class="ai-grid">
+              <div class="ai-item"><div class="k">Тональность</div><div class="v ${sentimentClass(ai.sentiment)}">${label(SENTIMENT_RU, ai.sentiment)}</div></div>
+              <div class="ai-item"><div class="k">Тип обращения</div><div class="v">${label(CATEGORY_RU, ai.category)}</div></div>
+              <div class="ai-item"><div class="k">Приоритет</div><div class="v">${label(PRIORITY_RU, ai.priority)}</div></div>
+              <div class="ai-item"><div class="k">Анализ</div><div class="v">${ai.source === "anthropic" ? "AI (Claude)" : "Эвристика"}</div></div>
+            </div>
+            ${ai.suggested_reply ? `<div class="reply"><b>Черновик ответа (AI):</b><br>${ai.suggested_reply}</div>` : ""}
+          `;
+          form.reset();
+        } else if (res.status === 429) {
+          result.className = "result err";
+          const retry = res.headers.get("Retry-After");
+          result.innerHTML = `<h3>⏳ Слишком много запросов</h3><p>${data.error.message}${retry ? ` Повторите через ${retry} сек.` : ""}</p>`;
+        } else {
+          result.className = "result err";
+          result.innerHTML = `<h3>⚠️ ${data.error?.message || "Ошибка"}</h3><p>Проверьте поля формы.</p>`;
+          showFieldErrors(data.error?.details);
+        }
+      } catch (err) {
+        result.className = "result err";
+        result.innerHTML = `<h3>⚠️ Сеть недоступна</h3><p>Не удалось связаться с сервером. Попробуйте позже.</p>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Отправить";
+      }
+    });
+  </script>
+</body>
+</html>
